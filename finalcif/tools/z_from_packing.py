@@ -689,6 +689,29 @@ def _split_disorder(atoms_fract: Iterable[AsuAtom]) -> _DisorderSplit:
 # Step 2 - unit-cell expansion via gemmi SmallStructure
 # ---------------------------------------------------------------------------
 
+# Symmetry images of one atom closer than this (Å) are the same site on a special
+# position.  Deliberately tiny: a half-occupied methyl hydrogen refined next to
+# a mirror plane lies ~0.3 Å from its own mirror image, and the two are distinct.
+_SAME_SITE_TOLERANCE: float = 0.05
+
+
+def _unique_images(atom: AsuAtom, operations: list, unit_cell: gemmi.UnitCell) -> list[ExpandedAtom]:
+    """Return the distinct symmetry images of *atom* wrapped into the unit cell."""
+    source = [float(atom[2]), float(atom[3]), float(atom[4])]
+    images: list[list[float]] = []
+    for operation in operations:
+        position = [x - math.floor(x) for x in operation.apply_to_xyz(source)]
+        if not any(_same_site(position, image, unit_cell) for image in images):
+            images.append(position)
+    return [(str(atom[1]), (x, y, z), float(atom[6]), _disorder_group(atom), _EVERY_IMAGE, str(atom[0]))
+            for x, y, z in images]
+
+
+def _same_site(first: list[float], second: list[float], unit_cell: gemmi.UnitCell) -> bool:
+    delta = [f - s - round(f - s) for f, s in zip(first, second, strict=True)]
+    return unit_cell.orthogonalize(gemmi.Fractional(*delta)).length() < _SAME_SITE_TOLERANCE
+
+
 def _expand_to_unit_cell(
         filtered: Sequence[AsuAtom],
         symmops: list[str],
@@ -729,36 +752,13 @@ def _expand_to_unit_cell(
         conventional unit cell.
     """
     a, b, c, alpha, beta, gamma = cell[:6]
-
-    ss = gemmi.SmallStructure()
-    ss.cell = gemmi.UnitCell(a, b, c, alpha, beta, gamma)
-
-    # Resolve the space group from the symmetry-operation strings.
-    # gemmi.find_spacegroup_by_ops handles standard and non-standard settings.
+    unit_cell = gemmi.UnitCell(a, b, c, alpha, beta, gamma)
     group_ops = gemmi.GroupOps([gemmi.Op(s) for s in symmops])
-    sg = gemmi.find_spacegroup_by_ops(group_ops)
-    if sg is not None:
-        ss.spacegroup = sg
 
     ordered, over_symmetry = _split_disorder(filtered)
+    expanded: list[ExpandedAtom] = []
     for atom in ordered:
-        site = gemmi.SmallStructure.Site()
-        site.label = str(atom[0])
-        site.type_symbol = str(atom[1])
-        site.fract = gemmi.Fractional(float(atom[2]), float(atom[3]), float(atom[4]))
-        site.occ = float(atom[6])
-        site.disorder_group = _disorder_group(atom)
-        ss.sites.append(site)
-
-    ss.setup_cell_images()
-    expanded: list[ExpandedAtom] = [
-        (s.type_symbol,
-         (s.fract.x - math.floor(s.fract.x),
-          s.fract.y - math.floor(s.fract.y),
-          s.fract.z - math.floor(s.fract.z)),
-         s.occ, s.disorder_group, _EVERY_IMAGE, s.label)
-        for s in ss.get_all_unit_cell_sites()
-    ]
+        expanded.extend(_unique_images(atom, list(group_ops), unit_cell))
     expanded.extend(_expand_over_symmetry(over_symmetry, list(group_ops)))
     return expanded
 

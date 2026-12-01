@@ -431,6 +431,22 @@ class TestMoietyFormulaOfRealStructures:
         assert (self._moiety(data / 'examples/1548072_many_atoms.cif')
                 == '4(C16 Al F36 O4), C60 H48 In4 N12')
 
+    def test_half_occupied_methyl_next_to_a_mirror_plane_keeps_all_hydrogens(self):
+        """Methyl on a mirror: six H sites at occupancy 0.5 give three H.
+
+        H7C lies 0.34 Å from its own mirror image.  gemmi merges symmetry images
+        closer than 0.4 Å, which dropped half of the H7C sites and gave
+        ``'C H2.5 N'``.  The fixture is a reduced copy of a structure for which
+        PLATON counts the full three hydrogens.
+        """
+        moiety = self._moiety(data / 'examples/half_occupied_methyl_on_mirror.cif')
+        assert moiety == 'C H3 N'
+
+    def test_distinct_half_occupied_sites_near_a_mirror_are_not_merged(self):
+        cif = _load(data / 'examples/half_occupied_methyl_on_mirror.cif')
+        expanded = _expand_to_unit_cell(list(cif.atoms_fract), cif.symmops, cif.cell[:6])
+        assert sum(1 for atom in expanded if atom[5] == 'H7C') == 8
+
     def test_special_position_solvent_of_a_half_molecule_structure(self):
         """A negative-PART solvent is replicated per symmetry operation, not per Z.
 

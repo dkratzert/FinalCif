@@ -1,0 +1,49 @@
+data_methyl_on_mirror
+
+_chemical_formula_sum             'C H3 N'
+_chemical_formula_moiety          ?
+_chemical_formula_weight          29.04
+_space_group_crystal_system       monoclinic
+_space_group_name_H-M_alt         'C 2/m'
+_space_group_name_Hall            '-C 2y'
+loop_
+_space_group_symop_operation_xyz
+'x, y, z'
+'-x, y, -z'
+'x+1/2, y+1/2, z'
+'-x+1/2, y+1/2, -z'
+'-x, -y, -z'
+'x, -y, z'
+'-x+1/2, -y+1/2, -z'
+'x+1/2, -y+1/2, z'
+
+_cell_length_a                    10.2366(16)
+_cell_length_b                    20.391(3)
+_cell_length_c                    6.5802(12)
+_cell_angle_alpha                 90
+_cell_angle_beta                  102.317(3)
+_cell_angle_gamma                 90
+_cell_volume                      1341.9(4)
+_cell_formula_units_Z             4
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+_atom_site_adp_type
+_atom_site_occupancy
+_atom_site_site_symmetry_order
+_atom_site_calc_flag
+_atom_site_refinement_flags_posn
+_atom_site_refinement_flags_adp
+_atom_site_refinement_flags_occupancy
+_atom_site_disorder_assembly
+_atom_site_disorder_group
+N1  N 0.3093(2)   0.500000   0.1355(3)   0.0110(4)   Uani 1   2 d    S T P . .
+C7  C 0.1628(2)   0.500000   0.0474(5)   0.0158(5)   Uani 1   2 d    S T P . .
+H7A H 0.136053    0.457286   -0.016324   0.024       Uiso 0.5 1 calc R U P . .
+H7B H 0.141149    0.534454   -0.058289   0.024       Uiso 0.5 1 calc R U P . .
+H7C H 0.114801    0.508261   0.158703    0.024       Uiso 0.5 1 calc R U P . .
