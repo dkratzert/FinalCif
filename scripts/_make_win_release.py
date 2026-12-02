@@ -47,9 +47,9 @@ def make_shasum(filename):
 def get_innosetup_path() -> str:
     """Find the Inno Setup compiler by querying the Windows registry."""
     registry_keys = [
-        (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'),
-        (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'),
-        (winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'),
+        (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 7_is1'),
+        (winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 7_is1'),
+        (winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 7_is1'),
     ]
     for hkey, subkey in registry_keys:
         try:
@@ -62,6 +62,9 @@ def get_innosetup_path() -> str:
             continue
     # Fallback to common installation paths
     fallback_paths = [
+        Path(r'C:\Program Files (x86)\Inno Setup 7\ISCC.exe'),
+        Path(r'C:\Program Files\Inno Setup 7\ISCC.exe'),
+        Path(r'D:\Programme\Inno Setup 7\ISCC.exe'),
         Path(r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'),
         Path(r'C:\Program Files\Inno Setup 6\ISCC.exe'),
         Path(r'D:\Programme\Inno Setup 6\ISCC.exe'),
@@ -69,7 +72,7 @@ def get_innosetup_path() -> str:
     for path in fallback_paths:
         if path.exists():
             return str(path)
-    raise FileNotFoundError('Inno Setup 6 compiler (ISCC.exe) not found. Please install Inno Setup 6.')
+    raise FileNotFoundError('Inno Setup compiler (ISCC.exe) not found. Please install Inno Setup 7.')
 
 
 SIGNTOOL_DIRECTIVE = re.compile(r'^SignTool\s*=\s*sign_sha256\b', re.IGNORECASE)
