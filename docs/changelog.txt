@@ -1,5 +1,8 @@
 FinalCif recent changes
 -----------------------
+* v181 The reports now include a rendered structure figure instead of the one from PLATON. Atoms close to
+       there generated images could be missed in formula calculations. In the moiety formula, alkali and
+       alkaline-earth polymers are split into separate moieties now.
 * v180 Fixed a crash when a contact author was added to a CIF that already contains the contact author
        items as single key/value pairs. Online CheckCIF now shows the reason when the server rejects a
        request, instead of failing silently.
