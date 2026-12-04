@@ -188,7 +188,11 @@ class CifTableView(QTableView):
             widget.cif_key = keys[row]
         if column in (Column.CIF, Column.DATA):
             widget.setUneditable()
-        self.setIndexWidget(self._model.index(row, column), widget)
+        index = self._model.index(row, column)
+        self.setIndexWidget(index, widget)
+        # The view positions index widgets only on its next layout pass. Until then, the widget keeps
+        # Qt's default width and its sizeHint() would wrap the text into far too many lines.
+        widget.setGeometry(self.visualRect(index))
 
     def widget_from_key(self, key: str, column: int) -> QWidget | None:
         return self.cellWidget(self._model.row_from_key(key), column)
