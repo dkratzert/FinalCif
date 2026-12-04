@@ -192,7 +192,7 @@ class CifTableView(QTableView):
         self.setIndexWidget(index, widget)
         # The view positions index widgets only on its next layout pass. Until then, the widget keeps
         # Qt's default width and its sizeHint() would wrap the text into far too many lines.
-        widget.setGeometry(self.visualRect(index))
+        widget.resize(self.columnWidth(column), widget.height())
 
     def widget_from_key(self, key: str, column: int) -> QWidget | None:
         return self.cellWidget(self._model.row_from_key(key), column)
