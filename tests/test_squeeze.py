@@ -617,17 +617,6 @@ class TestAppWindowRefreshAfterSqueezeDialog(AppWindowTestCase):
         text = self.app.ui.cif_main_table.getTextFromKey('_platon_squeeze_details', Column.EDIT)
         self.assertEqual('Solvent removed with SQUEEZE', text)
 
-    def test_new_details_row_is_not_too_high(self):
-        table = self.app.ui.cif_main_table
-        self.app.show()
-        table.resize(1600, 800)
-        QApplication.processEvents()
-        details = ('The C5H8 molecule (38 electrons) in a void of 248.3 \u00c5\u00b3 was treated by SQUEEZE.\n'
-                   'The 2(H2O) molecule (20 electrons) in a void of 98.1 \u00c5\u00b3 was treated by SQUEEZE.')
-        self.app._refresh_after_squeeze_dialog(self._fake_dialog(details))
-        row = table.row_from_key('_platon_squeeze_details')
-        self.assertLess(table.rowHeight(row), 80)
-
     def test_loops_page_is_reloaded_when_visible(self):
         self.app._on_go_to_loops_page()
         loop = self.app.cif.get_loop('_atom_type_symbol')

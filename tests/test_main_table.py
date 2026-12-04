@@ -348,6 +348,21 @@ class TestCifTableViewIsolated(unittest.TestCase):
     def test_columns_count(self):
         self.assertEqual(3, self.view.columns_count)
 
+    # --- row height of rows added after layout ---
+
+    def test_row_added_after_layout_is_sized_for_its_column_width(self):
+        for column in range(3):
+            self.view.setColumnWidth(column, 400)
+        self.view.resize(1300, 600)
+        self.view.show()
+        QApplication.processEvents()
+        row = self.view.add_row('_key_long')
+        self.view.setText(key='_key_long', column=Column.EDIT, txt='word ' * 30)
+        height_after_insert = self.view.rowHeight(row)
+        QApplication.processEvents()
+        self.view.resizeRowsToContents()
+        self.assertEqual(self.view.rowHeight(row), height_after_insert)
+
     # --- delete_row variants ---
 
     def test_delete_row_without_argument_uses_current_index(self):
