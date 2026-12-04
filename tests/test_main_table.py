@@ -4,6 +4,7 @@
 #   this notice you can do whatever you want with this stuff. If we meet some day,
 #   and you think this stuff is worth it, you can buy me a beer in return.
 #   ----------------------------------------------------------------------------
+import time
 from unittest.mock import patch
 
 import pytest
@@ -323,6 +324,53 @@ class TestCifTableModelIsolated(unittest.TestCase):
     def test_get_row_data_negative_returns_none(self):
         model = self._make_model()
         self.assertIsNone(model.get_row_data(-1))
+
+
+class TestCifTableViewLoadScaling(unittest.TestCase):
+    """Filling the table must scale linearly with the number of rows, otherwise loading large CIFs gets slow.
+
+    Qt's own layout work (e.g. recalculating all row positions per cell) is invisible to Python, so the
+    test compares fill times: four times the rows take about four times as long when filling scales
+    linearly, but more than eight times as long when it scales quadratically.
+    """
+
+    @staticmethod
+    def _fill_time(n_rows: int) -> float:
+        view = CifTableView()
+        view.bulk_load([CifRowData(key=f'_key_{i}') for i in range(n_rows)])
+        start = time.perf_counter()
+        view.setUpdatesEnabled(False)
+        for row in range(n_rows):
+            for column in (Column.CIF, Column.DATA, Column.EDIT):
+                view.setText(key=f'_key_{row}', column=column, txt='some value')
+        view.setUpdatesEnabled(True)
+        elapsed = time.perf_counter() - start
+        view.close()
+        return elapsed
+
+    def test_filling_the_table_scales_linearly(self):
+        self._fill_time(20)
+        time_small = min(self._fill_time(100) for _ in range(2))
+        time_large = min(self._fill_time(400) for _ in range(2))
+        self.assertLess(time_large / time_small, 7)
+
+    def test_row_grows_immediately_when_its_column_gets_narrower(self):
+        """Rows are resized before the view moves its cell widgets, so a widget still reports its old width."""
+        view = CifTableView()
+        view.bulk_load([CifRowData(key='_publ_section_title')])
+        view.resize(1500, 400)
+        view.setColumnWidth(Column.CIF, 600)
+        view.show()
+        QApplication.processEvents()
+        view.setText(key='_publ_section_title', column=Column.CIF,
+                     txt='Activation of ancillary ligands in the reactions of DMAD\n'
+                         ' with phosphido and alkylideneamido rhenium complexes')
+        QApplication.processEvents()
+        height_wide = view.rowHeight(0)
+        view.setColumnWidth(Column.CIF, 250)
+        view.resizeRowToContents(0)
+        self.assertGreater(view.rowHeight(0), height_wide)
+        view.close()
 
 
 class TestCifTableViewIsolated(unittest.TestCase):
