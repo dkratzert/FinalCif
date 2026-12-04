@@ -1,5 +1,7 @@
 FinalCif recent changes
 -----------------------
+* v182 The SQUEEZE dialog now shows the total void content per unit cell and per formula unit. Fixed table
+       rows that were far too high when added later, e.g. _platon_squeeze_details.
 * v181 The reports now include a rendered structure figure instead of the one from PLATON. Atoms close to
        there generated images could be missed in formula calculations. In the moiety formula, alkali and
        alkaline-earth polymers are split into separate moieties now.
