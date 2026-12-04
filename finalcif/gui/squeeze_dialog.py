@@ -26,7 +26,8 @@ from qtpy.QtWidgets import (
 from finalcif.cif.cif_file_io import CifContainer
 from finalcif.cif.text import quote, retranslate_delimiter
 from finalcif.tools.solvents import solvent_names
-from finalcif.tools.squeeze import build_details_text, electrons_from_formula, resolve_formula
+from finalcif.tools.squeeze import (build_details_text, electrons_from_formula, format_void_contents,
+                                    resolve_formula, summarize_void_contents)
 
 
 class SqueezeMode(Enum):
@@ -242,6 +243,11 @@ class SqueezeSolventDialog(QDialog):
         self.table.itemChanged.connect(self._on_formula_changed)
         layout.addWidget(self.table)
 
+        self.summary_label = QLabel()
+        self.summary_label.setWordWrap(True)
+        self.summary_label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.summary_label)
+
         # fill-down button row
         btn_row = QHBoxLayout()
         self.fill_down_btn = QPushButton('Fill down from void 1')
@@ -423,6 +429,28 @@ class SqueezeSolventDialog(QDialog):
 
         self.table.blockSignals(False)
         self._regenerate_details()
+        self._update_summary()
+
+    def _formula_units_z(self) -> float | None:
+        try:
+            z = float(self.cif['_cell_formula_units_Z'])
+        except (ValueError, TypeError):
+            return None
+        return z if z > 0 else None
+
+    def _update_summary(self) -> None:
+        """Show the total void content per unit cell and per formula unit."""
+        formulas = [self.formula_for_row(row) for row in range(self.table.rowCount())]
+        totals = summarize_void_contents(formulas)
+        if not totals:
+            self.summary_label.clear()
+            return
+        electrons = sum(electrons_from_formula(formula) for formula in formulas)
+        text = f'Total per unit cell: {format_void_contents(totals)} ({electrons} electrons)'
+        z = self._formula_units_z()
+        if z:
+            text += f'  \u2192  per formula unit (Z = {z:g}): {format_void_contents(totals, divisor=z)}'
+        self.summary_label.setText(text)
 
     # ------------------------------------------------------------------
     # Slots
@@ -438,6 +466,7 @@ class SqueezeSolventDialog(QDialog):
         self._resolve_item_formula(item)
         self._update_row_calculations(item.row())
         self._regenerate_details()
+        self._update_summary()
 
     @staticmethod
     def _resolve_item_formula(item: QTableWidgetItem) -> None:
@@ -505,6 +534,7 @@ class SqueezeSolventDialog(QDialog):
             self._update_row_calculations(row_idx)
         self.table.blockSignals(False)
         self._regenerate_details()
+        self._update_summary()
 
     def _regenerate_details(self) -> None:
         """Auto-regenerate the details text, but only while the user hasn't modified it."""

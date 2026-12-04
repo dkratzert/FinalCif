@@ -60,6 +60,62 @@ def resolve_formula(text: str) -> str:
     return f'{multiplier}({formula})'
 
 
+def _is_enclosed_in_parentheses(text: str) -> bool:
+    """Return ``True`` when the outermost parentheses of *text* span all of it, e.g. ``'(H2O)'``."""
+    if not (text.startswith('(') and text.endswith(')')):
+        return False
+    depth = 0
+    for pos, char in enumerate(text):
+        depth += {'(': 1, ')': -1}.get(char, 0)
+        if depth == 0 and pos < len(text) - 1:
+            return False
+    return depth == 0
+
+
+def split_multiplier(formula: str) -> tuple[float, str]:
+    """Split a void content formula into its multiplier and fragment.
+
+    ``'1.5(C5H10)'`` gives ``(1.5, 'C5H10')``, ``'thf'`` gives ``(1.0, 'C4H8O')``.
+    """
+    text = resolve_formula(formula).strip()
+    multiplier = 1.0
+    match = _MULTIPLIER_RE.match(text)
+    if match and match.group(2).strip():
+        multiplier, text = float(match.group(1)), match.group(2).strip()
+    if _is_enclosed_in_parentheses(text):
+        text = text[1:-1].strip()
+    return multiplier, text.replace(' ', '')
+
+
+def summarize_void_contents(formulas: list[str]) -> dict[str, float]:
+    """Sum the multipliers of identical fragments over all voids.
+
+    Args:
+        formulas: Void content per void, e.g. ``['1.5(C5H10)', 'C5H10, 2(H2O)']``.
+
+    Returns:
+        Fragment to total multiplier, e.g. ``{'C5H10': 2.5, 'H2O': 2.0}``.
+    """
+    totals: dict[str, float] = {}
+    for formula in formulas:
+        for component in formula.split(','):
+            if component.strip() in _EMPTY_VALUES:
+                continue
+            multiplier, fragment = split_multiplier(component)
+            if fragment:
+                totals[fragment] = totals.get(fragment, 0.0) + multiplier
+    return totals
+
+
+def format_void_contents(totals: dict[str, float], divisor: float = 1.0) -> str:
+    """Format fragment totals as ``'0.75(C5H10), H2O'``, each multiplier divided by *divisor*."""
+    components = []
+    for fragment, multiplier in totals.items():
+        number = f'{multiplier / divisor:.3f}'.rstrip('0').rstrip('.')
+        components.append(fragment if number == '1' else f'{number}({fragment})')
+    return ', '.join(components)
+
+
 def _normalize_squeeze_formula(formula_str: str) -> str:
     """
     Convert leading-multiplier notation to trailing-multiplier notation so

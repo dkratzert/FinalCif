@@ -15,7 +15,8 @@ from qtpy.QtWidgets import QApplication
 from finalcif.cif.cif_file_io import CifContainer
 from finalcif.gui.custom_classes import Column
 from finalcif.tools.squeeze import (append_unknown_solvent, build_details_text, electrons_from_formula,
-                                    has_unassigned_solvent, remove_unknown_solvent)
+                                    format_void_contents, has_unassigned_solvent, remove_unknown_solvent,
+                                    split_multiplier, summarize_void_contents)
 from tests.helpers import AppWindowTestCase
 
 data = Path('tests')
@@ -338,6 +339,44 @@ class TestSqueezeSolventDialog(unittest.TestCase):
             if dlg is not None:
                 dlg.close()
 
+    def test_summary_empty_without_formulae(self):
+        dlg = self._make_dialog()
+        self.assertEqual('', dlg.summary_label.text())
+
+    def test_summary_shows_total_per_cell(self):
+        dlg = self._make_dialog()
+        dlg.table.item(0, 3).setText('1.5(C5H10)')
+        dlg.table.item(1, 3).setText('1.5(C5H10)')
+        self.assertIn('Total per unit cell: 3(C5H10) (120 electrons)', dlg.summary_label.text())
+        self.assertNotIn('per formula unit', dlg.summary_label.text())
+
+    def test_summary_shows_per_formula_unit(self):
+        self.cif['_cell_formula_units_Z'] = '4'
+        dlg = self._make_dialog()
+        dlg.table.item(0, 3).setText('1.5(C5H10)')
+        dlg.table.item(1, 3).setText('1.5(C5H10)')
+        self.assertIn('per formula unit (Z = 4): 0.75(C5H10)', dlg.summary_label.text())
+
+
+class TestVoidContentSummary(unittest.TestCase):
+
+    def test_split_multiplier(self):
+        self.assertEqual((1.5, 'C5H10'), split_multiplier('1.5(C5H10)'))
+        self.assertEqual((2.0, 'H2O'), split_multiplier('2 H2O'))
+        self.assertEqual((1.0, 'C4H8O'), split_multiplier('thf'))
+        self.assertEqual((2.0, 'C6H5CH(CH3)2'), split_multiplier('2C6H5CH(CH3)2'))
+        self.assertEqual((1.0, '(C2H5)2O'), split_multiplier('(C2H5)2O'))
+
+    def test_identical_fragments_are_summed(self):
+        totals = summarize_void_contents(['1.5(C5H10)', 'C5H10, 2(H2O)', '?', ''])
+        self.assertEqual({'C5H10': 2.5, 'H2O': 2.0}, totals)
+
+    def test_format_divides_by_z(self):
+        self.assertEqual('0.75(C5H10), H2O', format_void_contents({'C5H10': 1.5, 'H2O': 2.0}, divisor=2))
+
+    def test_format_without_divisor(self):
+        self.assertEqual('1.5(C5H10)', format_void_contents({'C5H10': 1.5}))
+
 
 # ---------------------------------------------------------------------------
 # build_details_text – smtbx method
@@ -577,6 +616,17 @@ class TestAppWindowRefreshAfterSqueezeDialog(AppWindowTestCase):
         self.app._refresh_after_squeeze_dialog(self._fake_dialog())
         text = self.app.ui.cif_main_table.getTextFromKey('_platon_squeeze_details', Column.EDIT)
         self.assertEqual('Solvent removed with SQUEEZE', text)
+
+    def test_new_details_row_is_not_too_high(self):
+        table = self.app.ui.cif_main_table
+        self.app.show()
+        table.resize(1600, 800)
+        QApplication.processEvents()
+        details = ('The C5H8 molecule (38 electrons) in a void of 248.3 \u00c5\u00b3 was treated by SQUEEZE.\n'
+                   'The 2(H2O) molecule (20 electrons) in a void of 98.1 \u00c5\u00b3 was treated by SQUEEZE.')
+        self.app._refresh_after_squeeze_dialog(self._fake_dialog(details))
+        row = table.row_from_key('_platon_squeeze_details')
+        self.assertLess(table.rowHeight(row), 80)
 
     def test_loops_page_is_reloaded_when_visible(self):
         self.app._on_go_to_loops_page()
