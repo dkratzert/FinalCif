@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 
 from finalcif.cif.cif_file_io import CifContainer
 from finalcif.report.templated_report import ReportFormat, TemplatedReport

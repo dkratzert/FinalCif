@@ -9,7 +9,7 @@ from docx import Document
 from docx.enum.shape import WD_INLINE_SHAPE
 from docx.shape import InlineShapes
 from docx.shared import Cm
-from docxtpl import RichText
+from docform import RichText
 
 from finalcif.appwindow import AppWindow
 from finalcif.cif.cif_file_io import CifContainer
