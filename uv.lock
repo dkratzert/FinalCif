@@ -218,6 +218,25 @@ wheels = [
 ]
 
 [[package]]
+name = "docform"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jinja2" },
+    { name = "lxml" },
+    { name = "python-docx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f1/0a/9a007f584994ef2e3c45de8578092ad4f4674628a305d8258c7383393bb4/docform-1.1.0.tar.gz", hash = "sha256:5f0e00bb3a61aa7d1cbad6b5269b1b2ddbc80e2d7eb90e2c0e9f38ed73a495c8", size = 2139376, upload-time = "2026-12-06T01:30:48.351Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/e0/f50997f5737256549909f248fedeac11fde2a2d244c60c1e343cbcd36e67/docform-1.1.0-py3-none-any.whl", hash = "sha256:8dd081d42847611dfb5f59e6e28daa44cf85a0589713848085ee1fdd22c053b9", size = 41406, upload-time = "2026-12-06T01:30:46.724Z" },
+]
+
+[package.optional-dependencies]
+subdoc = [
+    { name = "docxcompose" },
+]
+
+[[package]]
 name = "docutils"
 version = "0.22.4"
 source = { registry = "https://pypi.org/simple" }
@@ -238,25 +257,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/0d/10/d0941047b177c0b6eb95138b15949ca59a8ddb1d7266d10dc384d0dba681/docxcompose-2.2.0.tar.gz", hash = "sha256:e2c69703a2fefad4471aad82861a1c5d7b3f4a669510de504bb36f41f66f6d3e", size = 22036, upload-time = "2026-06-02T12:18:11.083Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e4/70/121090145cb543e48da7421e64036e6484bfbbc40fc619d73599dc22eb2e/docxcompose-2.2.0-py3-none-any.whl", hash = "sha256:fcfec8b0ba7d341bd3280cb92b571ed2f9e868bbd0d6750ea9539e0ab0bb49a1", size = 25738, upload-time = "2026-06-02T12:18:09.963Z" },
-]
-
-[[package]]
-name = "docxtpl"
-version = "0.20.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "jinja2" },
-    { name = "lxml" },
-    { name = "python-docx" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b2/b4/4435f3fcb1357ec441079c4af1dda3ea926fad6dcead4aed2d93b369944e/docxtpl-0.20.2.tar.gz", hash = "sha256:eddf3350d70b4d123208e801d585bcb313d21044a377a14f75a66d0965841de1", size = 17890, upload-time = "2025-11-13T12:47:15.943Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/ad/e07939d8e020e513d3860400413ba1e0e06102c469639b440d921337efef/docxtpl-0.20.2-py3-none-any.whl", hash = "sha256:626d5c570a46a62b2ca73b4d08f1c240fa031a5bc45371e1466a4fe184923d10", size = 17881, upload-time = "2025-11-13T12:47:13.704Z" },
-]
-
-[package.optional-dependencies]
-subdoc = [
-    { name = "docxcompose" },
 ]
 
 [[package]]
@@ -295,8 +295,8 @@ dependencies = [
     { name = "certifi" },
     { name = "chardet" },
     { name = "charset-normalizer" },
+    { name = "docform", extra = ["subdoc"] },
     { name = "docxcompose" },
-    { name = "docxtpl", extra = ["subdoc"] },
     { name = "fastmolwidget" },
     { name = "gemmi" },
     { name = "html2text" },
@@ -334,8 +334,8 @@ requires-dist = [
     { name = "certifi", specifier = "==2026.10.23" },
     { name = "chardet" },
     { name = "charset-normalizer" },
+    { name = "docform", extras = ["subdoc"], specifier = "==1.1.0" },
     { name = "docxcompose", specifier = "==2.2.0" },
-    { name = "docxtpl", extras = ["subdoc"], specifier = "==0.20.2" },
     { name = "fastmolwidget", specifier = ">=1.2.0" },
     { name = "gemmi", specifier = ">=0.7.5" },
     { name = "html2text" },

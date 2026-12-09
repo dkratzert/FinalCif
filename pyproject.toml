@@ -46,7 +46,7 @@ dependencies = [
     "numpy==2.5.5",
     "requests",
     "urllib3==2.8.0",
-    "docxtpl[subdoc]==0.20.2",
+    "docform[subdoc]==1.1.0",
     "shelxfile>=24",
     "fastmolwidget>=1.2.0",  # needs set_model_source/ResidualDensityControls and the web submodule
     "pyenchant",

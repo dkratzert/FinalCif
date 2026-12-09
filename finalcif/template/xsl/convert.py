@@ -1,4 +1,4 @@
-from docxtpl import RichText
+from docform import RichText
 from lxml import etree
 
 from finalcif.app_path import application_path

@@ -32,7 +32,7 @@ import jinja2
 from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 from docx.shared import Cm
 from docx.text.paragraph import Paragraph
-from docxtpl import DocxTemplate, RichText, InlineImage, Subdoc
+from docform import DocxTemplate, RichText, InlineImage, Subdoc
 from shelxfile.atoms.atoms import Atom as SHXAtom
 
 from finalcif import app_path

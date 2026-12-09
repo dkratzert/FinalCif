@@ -5,7 +5,7 @@
 #  and you think this stuff is worth it, you can buy me a beer in return.
 #  Dr. Daniel Kratzert
 #  ----------------------------------------------------------------------------
-from docxtpl import RichText
+from docform import RichText
 
 from finalcif import VERSION
 
